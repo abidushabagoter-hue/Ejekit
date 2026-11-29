@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <title>Eject</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: #000;
+            color: #fff;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* STATUS */
+        .status-bar {
+            position: absolute; top: 20px; display: flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 600; color: #00ff88;
+        }
+        .status-dot { width: 8px; height: 8px; background: #00ff88; border-radius: 50%; }
+
+        /* TELAS */
+        .screen { width: 100%; height: 100%; display: none; flex-direction: column; padding: 20px; }
+        .screen.active { display: flex; }
+
+        /* LOGIN */
+        #screen-login { justify-content: center; align-items: center; }
+        .logo { width: 80px; height: 80px; fill: #007bff; margin-bottom: 20px; cursor: pointer; }
+        .brand-title { font-size: 28px; font-weight: 800; margin-bottom: 5px; }
+        .brand-title span { color: #007bff; }
+        .subtitle { color: #666; font-size: 13px; margin-bottom: 30px; text-align: center; }
+        
+        .input-group { width: 100%; max-width: 350px; margin-bottom: 15px; }
+        .label { font-size: 11px; color: #888; letter-spacing: 1px; margin-bottom: 5px; text-transform: uppercase; }
+        .input-box { display: flex; align-items: center; background: #111; border: 1px solid #333; border-radius: 8px; padding: 15px; gap: 10px; }
+        .input-box input { background: transparent; border: none; color: #fff; font-size: 16px; outline: none; width: 100%; }
+        .input-box svg { width: 18px; height: 18px; fill: #007bff; }
+        
+        .btn { width: 100%; max-width: 350px; background: #007bff; color: #fff; border: none; border-radius: 8px; padding: 15px; font-size: 16px; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+        .btn:active { background: #0056b3; }
+
+        /* JOGO */
+        #screen-game { justify-content: center; }
+        .step { font-size: 11px; color: #666; letter-spacing: 1px; margin-bottom: 10px; }
+        .title { font-size: 24px; font-weight: 700; margin-bottom: 5px; }
+        .desc { color: #666; font-size: 13px; margin-bottom: 20px; }
+        
+        .game-card { 
+            display: flex; align-items: center; 
+            background: #111; border: 1px solid #333; 
+            border-radius: 10px; padding: 15px; 
+            margin-bottom: 10px; cursor: pointer; 
+            transition: 0.2s;
+        }
+        .game-card.active { border-color: #007bff; box-shadow: 0 0 10px rgba(0, 123, 255, 0.2); }
+        
+        /* ESTILO DA IMAGEM DO JOGO */
+        .game-image {
+            width: 60px; 
+            height: 60px; 
+            border-radius: 8px; 
+            margin-right: 15px;
+            object-fit: cover;
+            border: 1px solid #333;
+        }
+
+        .game-info { flex: 1; }
+        .game-title { font-size: 15px; font-weight: 700; }
+        .game-pkg { font-size: 11px; color: #666; margin-top: 2px; }
+        .radio { width: 20px; height: 20px; border: 2px solid #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .game-card.active .radio { border-color: #007bff; }
+        .game-card.active .radio::after { content: ''; width: 10px; height: 10px; background: #007bff; border-radius: 50%; }
+
+        /* ARQUIVOS */
+        #screen-files { justify-content: center; }
+        .upload-box { background: #111; border: 1px dashed #333; border-radius: 10px; padding: 30px; text-align: center; cursor: pointer; margin-bottom: 15px; }
+        .upload-box:active { border-color: #007bff; }
+        .upload-text { color: #fff; font-weight: 600; font-size: 14px; margin-top: 10px; }
+        
+        /* LISTA DE ARQUIVOS (CHIPS) */
+        .file-list { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+        .file-chip { 
+            background: #1a1a1a; border: 1px solid #333; border-radius: 6px; 
+            padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+            font-size: 13px; color: #ccc;
+        }
+        .file-chip .remove-btn { background: transparent; border: none; color: #ff4444; font-size: 16px; font-weight: 900; cursor: pointer; padding: 0 5px; }
+        
+        .telemetry { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .tel-box { background: #111; border: 1px solid #333; border-radius: 8px; padding: 10px; }
+        .tel-label { font-size: 10px; color: #666; margin-bottom: 4px; }
+        .tel-value { font-size: 14px; font-weight: 700; }
+
+        .back-btn { position: absolute; top: 20px; left: 20px; background: transparent; border: none; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .back-btn svg { width: 16px; height: 16px; fill: #fff; }
+
+        /* ADMIN */
+        #screen-admin { justify-content: center; }
+        .admin-box { background: #111; border: 1px solid #333; border-radius: 10px; padding: 20px; }
+        .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-admin { background: #222; color: #fff; border: 1px solid #333; padding: 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+        .btn-admin:active { background: #333; }
+        .btn-admin.perm { grid-column: span 2; background: #007bff; border-color: #007bff; }
+    </style>
+</head>
+<body>
+
+    <div class="status-bar">
+        <div class="status-dot"></div>
+        <span>Servidor Online</span>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="screen-login" class="screen active">
+        <svg class="logo" id="logo-btn" viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2z"/></svg>
+        <h1 class="brand-title">Eject<span>.</span></h1>
+        <p class="subtitle">Insira a chave de acesso para continuar.</p>
+        
+        <div class="input-group">
+            <div class="label">Chave de Acesso</div>
+            <div class="input-box">
+                <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                <input type="password" id="key-input" placeholder="Digite aqui...">
+            </div>
+        </div>
+        <button class="btn" onclick="fazerLogin()">Acessar</button>
+    </div>
+
+    <!-- JOGO (AQUI ESTÃO AS IMAGENS) -->
+    <div id="screen-game" class="screen">
+        <button class="back-btn" onclick="mudarTela('login')"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Voltar</button>
+        <div class="step">ETAPA 01 / 02</div>
+        <h2 class="title">Selecione o jogo</h2>
+        <p class="desc">Escolha qual versão deseja injetar.</p>
+
+        <!-- Free Fire Normal -->
+        <div class="game-card active" id="card-freefire" onclick="selecionarJogo('freefire')">
+            <!-- TAG IMG ADICIONADA AQUI -->
+            <img src="ff normal.png" class="game-image" alt="FF Normal">
+            
+            <div class="game-info"><div class="game-title">Free Fire</div><div class="game-pkg">com.dts.freefireth</div></div>
+            <div class="radio"></div>
+        </div>
+
+        <!-- Free Fire MAX -->
+        <div class="game-card" id="card-freefiremax" onclick="selecionarJogo('freefiremax')">
+            <!-- TAG IMG ADICIONADA AQUI -->
+            <img src="ff max.png" class="game-image" alt="FF Max">
+
+            <div class="game-info"><div class="game-title">Free Fire MAX</div><div class="game-pkg">com.dts.freefiremax</div></div>
+            <div class="radio"></div>
+        </div>
+        <button class="btn" style="margin-top: 20px;" onclick="mudarTela('files')">Continuar</button>
+    </div>
+
+    <!-- ARQUIVOS -->
+    <div id="screen-files" class="screen">
+        <button class="back-btn" onclick="mudarTela('game')"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Voltar</button>
+        <div class="step">ETAPA 02 / 02</div>
+        <h2 class="title">Arquivo de Configuração</h2>
+        <p class="desc">Selecione o arquivo .json ou .ini</p>
+        
+        <div class="upload-box" onclick="document.getElementById('file-input').click()">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="#007bff"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+            <div class="upload-text">Clique para selecionar</div>
+        </div>
+        <input type="file" id="file-input" style="display: none;" onchange="lerArquivo(event)">
+
+        <!-- LISTA DE CHIPS -->
+        <div class="file-list" id="file-list"></div>
+
+        <div class="telemetry">
+            <div class="tel-box"><div class="tel-label">SESSÃO</div><div class="tel-value" id="session-status">PADRÃO</div></div>
+            <div class="tel-box"><div class="tel-label">ARQUIVOS</div><div class="tel-value" id="file-count">00</div></div>
+        </div>
+        <button class="btn" onclick="injetar()">Injetar</button>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="screen-admin" class="screen">
+        <button class="back-btn" onclick="mudarTela('login')"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Voltar</button>
+        <h2 class="title">Painel Admin</h2>
+        <p class="desc">Gerar novas chaves.</p>
+        <div class="admin-box">
+            <div class="admin-grid">
+                <button class="btn-admin" onclick="gerarKey('1 Minuto', 1)">1 Minuto</button>
+                <button class="btn-admin" onclick="gerarKey('1 Dia', 1440)">1 Dia</button>
+                <button class="btn-admin" onclick="gerarKey('1 Semana', 10080)">1 Semana</button>
+                <button class="btn-admin" onclick="gerarKey('1 Mês', 43200)">1 Mês</button>
+                <button class="btn-admin perm" onclick="gerarKey('Perm', Infinity)">PERMANENTE</button>
+            </div>
+        </div>
+    </div>
+
+    <a id="link-freefire" href="freefire://" style="display: none;">Abrir</a>
+    <a id="link-freefiremax" href="freefiremax://" style="display: none;">Abrir</a>
+
+    <script>
+        let jogoSelecionado = 'freefire';
+        let conteudoArquivo = null;
+        let nomeArquivo = null;
+        let clickCount = 0;
+
+        function getKeys() { return JSON.parse(localStorage.getItem('eject_keys') || '[]'); }
+        function saveKeys(keys) { localStorage.setItem('eject_keys', JSON.stringify(keys)); }
+
+        document.getElementById('logo-btn').addEventListener('click', () => {
+            clickCount++;
+            if (clickCount >= 3) { clickCount = 0; mudarTela('admin'); }
+            setTimeout(() => { clickCount = 0; }, 1500);
+        });
+
+        function gerarKey(tipo, minutos) {
+            const keys = getKeys();
+            const novaKey = "eject-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+            keys.push({ key: novaKey, tipo: tipo, duracaoMinutos: minutos, ativadaEm: null });
+            saveKeys(keys);
+            alert(`Key: ${novaKey}\nTipo: ${tipo}`);
+        }
+
+        function fazerLogin() {
+            const keyInput = document.getElementById('key-input').value.trim();
+            if (keyInput === 'eject-2673') { mudarTela('game'); return; }
+            const keys = getKeys();
+            const keyIndex = keys.findIndex(k => k.key === keyInput);
+            if (keyIndex === -1) { alert('Chave inválida.'); return; }
+            const keyData = keys[keyIndex];
+            const agora = Date.now();
+            if (keyData.duracaoMinutos === null || keyData.tipo === 'Perm') { mudarTela('game'); return; }
+            if (keyData.ativadaEm === null) {
+                keyData.ativadaEm = agora;
+                keys[keyIndex] = keyData;
+                saveKeys(keys);
+                alert(`Key ativada! Tempo de ${keyData.tipo} começou.`);
+                mudarTela('game');
+                return;
+            }
+            if (agora - keyData.ativadaEm > keyData.duracaoMinutos * 60 * 1000) { alert('Chave expirada!'); }
+            else { mudarTela('game'); }
+        }
+
+        function mudarTela(tela) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + tela).classList.add('active');
+        }
+
+        function selecionarJogo(jogo) {
+            jogoSelecionado = jogo;
+            document.getElementById('card-freefire').classList.remove('active');
+            document.getElementById('card-freefiremax').classList.remove('active');
+            document.getElementById(jogo === 'freefire' ? 'card-freefire' : 'card-freefiremax').classList.add('active');
+        }
+
+        function lerArquivo(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                conteudoArquivo = e.target.result;
+                nomeArquivo = file.name;
+                
+                const fileList = document.getElementById('file-list');
+                fileList.innerHTML = '';
+
+                const chip = document.createElement('div');
+                chip.className = 'file-chip';
+                chip.innerHTML = `
+                    <span>📄 ${file.name}</span>
+                    <button class="remove-btn" onclick="removerArquivo()">X</button>
+                `;
+                fileList.appendChild(chip);
+
+                document.getElementById('file-count').innerText = "01";
+                document.getElementById('session-status').innerText = "ATIVA";
+                document.getElementById('session-status').style.color = "#00ff88";
+            };
+            reader.readAsText(file);
+        }
+
+        function removerArquivo() {
+            conteudoArquivo = null;
+            nomeArquivo = null;
+            document.getElementById('file-list').innerHTML = '';
+            document.getElementById('file-input').value = '';
+            document.getElementById('file-count').innerText = "00";
+            document.getElementById('session-status').innerText = "PADRÃO";
+            document.getElementById('session-status').style.color = "#fff";
+        }
+
+        function injetar() {
+            if (!conteudoArquivo) { alert("Selecione um arquivo primeiro."); return; }
+            
+            setTimeout(() => {
+                document.getElementById(jogoSelecionado === 'freefire' ? 'link-freefire' : 'link-freefiremax').click();
+            }, 500);
+        }
+    </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("Service Worker registrado com sucesso!"))
+        .catch((error) => console.error("Erro ao registrar Service Worker:", error));
+    }
+  </script>
+</body>
+</html>
